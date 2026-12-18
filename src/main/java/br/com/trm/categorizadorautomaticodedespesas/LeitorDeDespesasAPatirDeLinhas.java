@@ -64,7 +64,12 @@ public class LeitorDeDespesasAPatirDeLinhas {
 			if (inicioDoCampoValor == -1) {
 				inicioDoCampoValor = registro.lastIndexOf("R$ ");
 			}
-			int inicioDoCampoDescricao = "01 AGO •••• 9999 ".length();
+			
+			int inicioDoCampoDescricao = "01 AGO ".length();
+			if (registro.indexOf("••••") >= 0) {
+				inicioDoCampoDescricao = "01 AGO •••• 9999 ".length();
+			}
+			
 			despesa.setDescricao(registro.substring(inicioDoCampoDescricao, inicioDoCampoValor -1).trim());
 			// Remove os pontos agrupadores de milhar e depois substitui vírgula
 			// decimal por ponto decimal
