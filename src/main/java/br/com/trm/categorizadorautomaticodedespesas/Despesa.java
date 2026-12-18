@@ -6,6 +6,7 @@ public class Despesa {
 	private String descricao;
 	private String categoria;
 	private BigDecimal valor;
+	private TipoDeLancamento tipoDeLancamento;
 	private Integer diaDoMes;
 	private String formaDePagamento;
 	private String realizado;
@@ -14,10 +15,11 @@ public class Despesa {
 
     }
 
-    public Despesa(String descricao, String categoria, BigDecimal valor, Integer diaDoMes, String formaDePagamento, String realizado) {
+    public Despesa(String descricao, String categoria, BigDecimal valor, TipoDeLancamento tipoDeLancamento, Integer diaDoMes, String formaDePagamento, String realizado) {
         this.descricao = descricao;
         this.categoria = categoria;
         this.valor = valor;
+        this.tipoDeLancamento = tipoDeLancamento;
         this.diaDoMes = diaDoMes;
         this.formaDePagamento = formaDePagamento;
         this.realizado = realizado;
@@ -45,6 +47,14 @@ public class Despesa {
 
 	public void setValor(BigDecimal valor) {
 		this.valor = valor;
+	}
+
+	public TipoDeLancamento getTipoDeLancamento() {
+		return tipoDeLancamento;
+	}
+
+	public void setTipoDeLancamento(TipoDeLancamento tipoDeLancamento) {
+		this.tipoDeLancamento = tipoDeLancamento;
 	}
 
 	public Integer getDiaDoMes() {

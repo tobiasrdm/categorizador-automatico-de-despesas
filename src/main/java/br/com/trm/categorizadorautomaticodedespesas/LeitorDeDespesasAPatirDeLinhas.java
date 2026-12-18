@@ -43,12 +43,16 @@ public class LeitorDeDespesasAPatirDeLinhas {
 			}
 			// Remove os pontos agrupadores de milhar e depois substitui vírgula
 			// decimal por ponto decimal
-			despesa.setValor(new BigDecimal(valoresDasColunas.get(indexColunaValor).replace("R$ ", "").replace(".", "").replace(",", ".")));
+			BigDecimal valorPositivoOuNegativo = new BigDecimal(valoresDasColunas.get(indexColunaValor).replace("R$ ", "").replace(".", "").replace(",", "."));
+			despesa.setValor(converteParaValorPositivo(valorPositivoOuNegativo));
+			despesa.setTipoDeLancamento(identificaTipoDeLancamento(despesa.getDescricao(), valorPositivoOuNegativo));
 			despesa.setRealizado("NÃO");
-			if (isDespesa(despesa)) {
-				receitasEDespesas.getDespesas().add(despesa);
-			} else {
-				receitasEDespesas.getReceitas().add(despesa);
+			if (despesa.getValor().compareTo(BigDecimal.ZERO) != 0) {
+				if (TipoDeLancamento.DESPESA.equals(despesa.getTipoDeLancamento())) {
+					receitasEDespesas.getDespesas().add(despesa);
+				} else {
+					receitasEDespesas.getReceitas().add(despesa);
+				}
 			}
 		}
 		return receitasEDespesas;
@@ -73,10 +77,12 @@ public class LeitorDeDespesasAPatirDeLinhas {
 			despesa.setDescricao(registro.substring(inicioDoCampoDescricao, inicioDoCampoValor -1).trim());
 			// Remove os pontos agrupadores de milhar e depois substitui vírgula
 			// decimal por ponto decimal
-			despesa.setValor(new BigDecimal(registro.substring(inicioDoCampoValor).replace("R$ ", "").replace(".", "").replace(",", ".")));
+			BigDecimal valorPositivoOuNegativo = new BigDecimal(registro.substring(inicioDoCampoValor).replace("R$ ", "").replace(".", "").replace(",", "."));
+			despesa.setValor(converteParaValorPositivo(valorPositivoOuNegativo));
+			despesa.setTipoDeLancamento(identificaTipoDeLancamento(despesa.getDescricao(), valorPositivoOuNegativo));
 			despesa.setRealizado("NÃO");
 			if (despesa.getValor().compareTo(BigDecimal.ZERO) != 0) {
-				if (isDespesa(despesa)) {
+				if (TipoDeLancamento.DESPESA.equals(despesa.getTipoDeLancamento())) {
 					receitasEDespesas.getDespesas().add(despesa);
 				} else {
 					receitasEDespesas.getReceitas().add(despesa);
@@ -89,16 +95,31 @@ public class LeitorDeDespesasAPatirDeLinhas {
 	/**
 	 * 
 	 * @param despesa
-	 * @return true, se é uma despesa. Se não é uma despesa, então é uma receita (crédito) e retorna false.
+	 * @return se é uma receita ou uma despesa.
 	 */
-	private boolean isDespesa(Despesa despesa) {
-		if ("Pagamento recebido".equals(despesa.getDescricao())) {
-			// Se a descrição é "Pagamento recebido", então não é uma despesa, mas sim um
-			// crédito.
-			return false;
+	private TipoDeLancamento identificaTipoDeLancamento(String descricao, BigDecimal valorPositivoOuNegativo) {
+		if ("Pagamento recebido".equals(descricao)) {
+			// Se a descrição é "Pagamento recebido", então não é uma despesa, mas sim uma
+			// receita/crédito.
+			return TipoDeLancamento.RECEITA;
 		}
 		// Só coloca na lista se o valor da despesa for maior ou igual a zero.
-		// Se for menor que zero então não é uma despesa, mas sim um crédito
-		return (despesa.getValor().compareTo(BigDecimal.ZERO) >= 0);
+		// Se for menor que zero então não é uma despesa, mas sim uma receita/crédito
+		if (valorPositivoOuNegativo.compareTo(BigDecimal.ZERO) < 0) {
+			return TipoDeLancamento.RECEITA;
+		}
+		return TipoDeLancamento.DESPESA;
+	}
+	
+	/**
+	 * Sempre retorna o valor positivo. Se o valor é negativo, multiplica por -1. 
+	 * @param valorPositivoOuNegativo
+	 * @return o valor positivo.
+	 */
+	private BigDecimal converteParaValorPositivo(BigDecimal valorPositivoOuNegativo) {
+		if (valorPositivoOuNegativo.compareTo(BigDecimal.ZERO) < 0) {
+			return valorPositivoOuNegativo.multiply(BigDecimal.valueOf(-1));
+		}
+		return valorPositivoOuNegativo;
 	}
 }
